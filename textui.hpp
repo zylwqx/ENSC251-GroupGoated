@@ -1,10 +1,11 @@
 #ifndef TEXTUI_HPP
 #define TEXTUI_HPP
 
-#include <vector>
 #include <string>
 #include "game.hpp"
+#include "player.hpp"
 #include "hand.hpp"
+#include "card.hpp"
 
 class TextUI {
 public:
@@ -12,7 +13,8 @@ public:
     void displayTableState(const Game& game) const;
     void displayHand(const Hand& hand) const;
 
-    std::vector<std::string> promptPlayerSetup() const;
+    // Prompts for 2-4 players, fills names array, and returns player count
+    int promptPlayerSetup(std::string names[]) const;
 
     int promptPlayerAction(const Player& player) const; // number based card choice (0 to draw, 1 to play card 1, etc.)
 

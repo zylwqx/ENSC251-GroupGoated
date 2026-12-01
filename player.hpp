@@ -2,7 +2,7 @@
 #define PLAYER_HPP
 
 #include <string>
-#include "Hand.hpp"
+#include "hand.hpp"
 
 class Player {
 private:
@@ -10,8 +10,10 @@ private:
     Hand hand;
 
 public:
+    Player(); // Default constructor required for Player players[4] array
     Player(const std::string& playerName);
 
+    void setName(const std::string& playerName);
     const std::string& getName() const;
     Hand& getHand();
     const Hand& getHand() const;
