@@ -89,10 +89,7 @@ bool Game::playTurn(int cardIndex, int declaredSuit) {
         return false;
     }
 
-    // Remove from hand and place onto discard pile
-    currentHand.removeCard(cardIndex);
-    discardPile.addCard(chosenCard);
-
+    // Validate declared suit BEFORE removing the card from the player's hand
     if (chosenCard.isEight()) {
         if (declaredSuit < 0 || declaredSuit > 3) {
             return false;
@@ -101,6 +98,10 @@ bool Game::playTurn(int cardIndex, int declaredSuit) {
     } else {
         activeSuit = chosenCard.getSuit();
     }
+
+    // Remove from hand and place onto discard pile
+    currentHand.removeCard(cardIndex);
+    discardPile.addCard(chosenCard);
 
     return true;
 }

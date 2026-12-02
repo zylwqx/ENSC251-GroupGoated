@@ -8,32 +8,32 @@
 
 class Game {
 private:
-    deck drawpile; // face down pile to draw from
-    deck discardpile; // face up pile to play cards on
+    Deck drawPile; // face down pile to draw from
+    Deck discardPile; // face up pile to play cards on
     
-    player players[4]; // store up to 4 players
-    int numplayers; // actual number of players (so not all 4 need to be used)
+    Player players[4]; // store up to 4 players
+    int numPlayers; // actual number of players (so not all 4 need to be used)
     
-    int currentplayerindex; // index of turns (p1 = 1, p2 = 2, etc.)
-    int activesuit; // tracks current active suit (1=hearts, etc.)
+    int currentPlayerIndex; // index of turns (0 = p1, 1 = p2, etc.)
+    int activeSuit; // tracks current active suit (0 = clubs, 1 = diamonds, 2 = hearts, 3 = spades)
 
     void reshuffleDiscardIntoDraw();
 
 public:
-    game();
-    bool setupgame(const std::string names[], int count);
-    player& getcurrentplayer();
-    const player& getcurrentplayer() const;
+    Game();
+    bool setupGame(const std::string names[], int count);
+    Player& getCurrentPlayer();
+    const Player& getCurrentPlayer() const;
     
-    card gettopdiscard() const;
+    Card getTopDiscard() const;
     
-    int getactivesuit() const;
-    int getnumplayers() const;
-    bool playturn(int cardindex, int declaredsuit = -1);   
-    bool drawcardforcurrentplayer();   
-    void nextturn();
-    bool isgameover() const;
-    const player* getwinner() const;
+    int getActiveSuit() const;
+    int getNumPlayers() const;
+    bool playTurn(int cardIndex, int declaredSuit = -1);   
+    bool drawCardForCurrentPlayer();   
+    void nextTurn();
+    bool isGameOver() const;
+    const Player* getWinner() const;
 };
 
 #endif
