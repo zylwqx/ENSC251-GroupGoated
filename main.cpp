@@ -22,7 +22,7 @@ int main() {
         Player& current = game.getCurrentPlayer();
         ui.displayHeader();
         ui.displayTableState(game);
-        ui.displayHand(current.getHand());
+        ui.displayHand(game);
 
         int choice = ui.promptPlayerAction(current);
 

@@ -16,9 +16,19 @@ void TextUI::displayTableState(const Game& game) const {
     std::cout << "----------------------------------------\n";
 }
 
-void TextUI::displayHand(const Hand& hand) const {
+void TextUI::displayHand(const Game& game) const {
+    const Hand& hand = game.getCurrentPlayer().getHand();
     std::cout << "Your Hand (" << hand.size() << " cards):\n";
-    hand.printHand();
+
+    for (int i = 0; i < hand.size(); ++i) {
+        const Card& currentCard = hand.getCard(i);
+        std::cout << "  " << (i + 1) << ". " << currentCard;
+
+        if (game.isCardPlayable(currentCard)) {
+            std::cout << "  [PLAYABLE]";
+        }
+        std::cout << "\n";
+    }
 }
 
 int TextUI::promptPlayerSetup(std::string names[]) const {

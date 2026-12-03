@@ -34,6 +34,7 @@ public:
     void nextTurn();
     bool isGameOver() const;
     const Player* getWinner() const;
+    bool isCardPlayable(const Card& card) const;
 };
 
 #endif

@@ -11,7 +11,7 @@ class TextUI {
 public:
     void displayHeader() const;
     void displayTableState(const Game& game) const;
-    void displayHand(const Hand& hand) const;
+    void displayHand(const Game& game) const;
 
     // Prompts for 2-4 players, fills names array, and returns player count
     int promptPlayerSetup(std::string names[]) const;

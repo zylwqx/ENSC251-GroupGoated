@@ -141,3 +141,9 @@ const Player* Game::getWinner() const {
     }
     return nullptr;
 }
+bool Game::isCardPlayable(const Card& card) const {
+    Card topDiscard = getTopDiscard();
+    return card.isEight() ||
+           (card.getSuit() == activeSuit) ||
+           (card.getRank() == topDiscard.getRank());
+}
