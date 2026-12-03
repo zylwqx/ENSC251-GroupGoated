@@ -118,11 +118,46 @@ int TextUI::promptPlayerSetup(std::string names[]) const {
     }
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
+    auto toLower = [](std::string s) {
+        for (char& c : s) {
+            c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        }
+        return s;
+    };
+
+    auto trim = [](const std::string& s) {
+        size_t first = s.find_first_not_of(" \t\r\n");
+        if (first == std::string::npos) return std::string("");
+        size_t last = s.find_last_not_of(" \t\r\n");
+        return s.substr(first, last - first + 1);
+    };
+
     for (int i = 0; i < count; ++i) {
-        std::cout << "Enter name for Player " << (i + 1) << ": ";
-        std::getline(std::cin, names[i]);
-        if (names[i].empty()) {
-            names[i] = "Player " + std::to_string(i + 1);
+        while (true) {
+            std::cout << "Enter name for Player " << (i + 1) << ": ";
+            std::string rawName;
+            std::getline(std::cin, rawName);
+            std::string cleaned = trim(rawName);
+
+            if (cleaned.empty()) {
+                cleaned = "Player " + std::to_string(i + 1);
+            }
+
+            bool duplicate = false;
+            std::string candidateLower = toLower(cleaned);
+            for (int j = 0; j < i; ++j) {
+                if (toLower(names[j]) == candidateLower) {
+                    duplicate = true;
+                    break;
+                }
+            }
+
+            if (duplicate) {
+                std::cout << ">> Name \"" << cleaned << "\" is already taken. Please enter a unique name.\n";
+            } else {
+                names[i] = cleaned;
+                break;
+            }
         }
     }
     return count;
