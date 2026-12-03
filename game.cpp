@@ -1,7 +1,23 @@
 #include "game.hpp"
+#include <stdexcept>
 
-Game::Game() : numPlayers(0), currentPlayerIndex(0), activeSuit(-1) {}
+Game::Game() : numPlayers(0), currentPlayerIndex(0), activeSuit(0) {}
 
+// recycles all cards except the top discard back into the draw pile and shuffles
+void Game::reshuffleDiscardIntoDraw() {
+    if (discardPile.getNumCards() <= 1) {
+        return;
+    }
+
+    Card topCard = discardPile.drawTopCard();
+    while (!discardPile.isEmpty()) {
+        drawPile.addCard(discardPile.drawTopCard());
+    }
+    discardPile.addCard(topCard);
+    drawPile.shuffle();
+}
+
+// validates player count, deals starting hands, and flips a non-8 starter card
 bool Game::setupGame(const std::string names[], int count) {
     if (count < 2 || count > 4) {
         return false;
@@ -10,29 +26,38 @@ bool Game::setupGame(const std::string names[], int count) {
     numPlayers = count;
     currentPlayerIndex = 0;
 
-    for (int i = 0; i < numPlayers; ++i) {
-        players[i].setName(names[i]);
-    }
-
+    // fillStandardDeck() clears drawPile internally before adding 52 cards
     drawPile.fillStandardDeck();
     drawPile.shuffle();
 
-    // Deal 5 initial cards to each player
-    for (int c = 0; c < 5; ++c) {
-        for (int p = 0; p < numPlayers; ++p) {
-            players[p].getHand().addCard(drawPile.drawTopCard());
+    // drain any existing cards from discardPile
+    while (!discardPile.isEmpty()) {
+        discardPile.drawTopCard();
+    }
+
+    int cardsPerPlayer = (numPlayers == 2) ? 7 : 5;
+
+    for (int i = 0; i < numPlayers; ++i) {
+        players[i].setName(names[i]);
+        while (!players[i].getHand().isEmpty()) {
+            players[i].getHand().removeCard(0);
         }
+        for (int c = 0; c < cardsPerPlayer; ++c) {
+            players[i].getHand().addCard(drawPile.drawTopCard());
+        }
+        players[i].getHand().sortHand();
     }
 
-    for (int p = 0; p < numPlayers; ++p) {
-        players[p].getHand().sortHand();
-    }
-
-    // Flip top card to start the discard pile
+    // draw until a non-8 card is flipped to start the discard pile
     Card starter = drawPile.drawTopCard();
+    while (starter.isEight()) {
+        drawPile.addCard(starter);
+        drawPile.shuffle();
+        starter = drawPile.drawTopCard();
+    }
+
     discardPile.addCard(starter);
     activeSuit = starter.getSuit();
-
     return true;
 }
 
@@ -44,10 +69,9 @@ const Player& Game::getCurrentPlayer() const {
     return players[currentPlayerIndex];
 }
 
+// returns top discard card (const_cast used since Deck::peekTopCard is non-const)
 Card Game::getTopDiscard() const {
-    // Discard pile peekTopCard() is non-const in Deck.hpp, so copy-peek safely
-    Deck tempCopy = discardPile;
-    return tempCopy.peekTopCard();
+    return const_cast<Deck&>(discardPile).peekTopCard();
 }
 
 int Game::getActiveSuit() const {
@@ -58,61 +82,50 @@ int Game::getNumPlayers() const {
     return numPlayers;
 }
 
-void Game::reshuffleDiscardIntoDraw() {
-    if (discardPile.getNumCards() <= 1) {
-        return; // Nothing below the top card to reshuffle
+// checks if card is an 8 or matches the current active suit or top discard rank
+bool Game::isCardPlayable(const Card& card) const {
+    if (card.isEight()) {
+        return true;
     }
-
-    Card topCard = discardPile.drawTopCard();
-    while (!discardPile.isEmpty()) {
-        drawPile.addCard(discardPile.drawTopCard());
-    }
-    discardPile.addCard(topCard);
-    drawPile.shuffle();
+    Card top = getTopDiscard();
+    return (card.getSuit() == activeSuit) || (card.getRank() == top.getRank());
 }
 
+// validates move, removes card from hand, updates discard pile and active suit
 bool Game::playTurn(int cardIndex, int declaredSuit) {
     Hand& currentHand = players[currentPlayerIndex].getHand();
     if (cardIndex < 0 || cardIndex >= currentHand.size()) {
         return false;
     }
 
-    Card chosenCard = currentHand.getCard(cardIndex);
-    Card topDiscard = getTopDiscard();
-
-    // Validate against activeSuit (critical when previous card was an 8) or rank
-    bool isLegalMove = chosenCard.isEight() ||
-                       (chosenCard.getSuit() == activeSuit) ||
-                       (chosenCard.getRank() == topDiscard.getRank());
-
-    if (!isLegalMove) {
+    const Card& chosen = currentHand.getCard(cardIndex);
+    if (!isCardPlayable(chosen)) {
         return false;
     }
 
-    // Validate declared suit BEFORE removing the card from the player's hand
-    if (chosenCard.isEight()) {
+    if (chosen.isEight()) {
         if (declaredSuit < 0 || declaredSuit > 3) {
             return false;
         }
+        Card played = currentHand.removeCard(cardIndex);
+        discardPile.addCard(played);
         activeSuit = declaredSuit;
     } else {
-        activeSuit = chosenCard.getSuit();
+        Card played = currentHand.removeCard(cardIndex);
+        discardPile.addCard(played);
+        activeSuit = played.getSuit();
     }
-
-    // Remove from hand and place onto discard pile
-    currentHand.removeCard(cardIndex);
-    discardPile.addCard(chosenCard);
 
     return true;
 }
 
+// draws one card into current player's hand, reshuffling discard pile if needed
 bool Game::drawCardForCurrentPlayer() {
     if (drawPile.isEmpty()) {
         reshuffleDiscardIntoDraw();
     }
-
     if (drawPile.isEmpty()) {
-        return false; // Both draw and discard piles exhausted
+        return false;
     }
 
     players[currentPlayerIndex].getHand().addCard(drawPile.drawTopCard());
@@ -140,10 +153,4 @@ const Player* Game::getWinner() const {
         }
     }
     return nullptr;
-}
-bool Game::isCardPlayable(const Card& card) const {
-    Card topDiscard = getTopDiscard();
-    return card.isEight() ||
-           (card.getSuit() == activeSuit) ||
-           (card.getRank() == topDiscard.getRank());
 }

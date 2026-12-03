@@ -4,6 +4,7 @@
 
 Hand::Hand() : head(nullptr), numCards(0) {}
 
+// deep copies linked list nodes from another Hand
 Hand::Hand(const Hand& other) : head(nullptr), numCards(0) {
     CardNode* curr = other.head;
     while (curr != nullptr) {
@@ -37,6 +38,7 @@ void Hand::clear() {
     numCards = 0;
 }
 
+// appends a new card node to the end of the hand
 void Hand::addCard(const Card& c) {
     CardNode* newNode = new CardNode(c);
     if (head == nullptr) {
@@ -51,6 +53,7 @@ void Hand::addCard(const Card& c) {
     numCards++;
 }
 
+// unlinks and deletes the node at index, returning its card
 Card Hand::removeCard(int index) {
     if (index < 0 || index >= numCards) {
         throw std::out_of_range("Hand index out of bounds.");
@@ -75,6 +78,7 @@ Card Hand::removeCard(int index) {
     return removedCard;
 }
 
+// traverses linked list to return card at 0-based index
 const Card& Hand::getCard(int index) const {
     if (index < 0 || index >= numCards) {
         throw std::out_of_range("Hand index out of bounds.");
@@ -94,10 +98,10 @@ bool Hand::isEmpty() const {
     return numCards == 0;
 }
 
+// bubble sorts linked list card payloads by suit first, then rank
 void Hand::sortHand() {
     if (numCards <= 1) return;
 
-    // Bubble sort linked list card payloads by suit first, then rank
     bool swapped;
     do {
         swapped = false;

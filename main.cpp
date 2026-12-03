@@ -8,6 +8,7 @@ int main() {
 
     ui.displayHeader();
 
+    // prompt player count (2-4) and names, then initialize game state
     std::string playerNames[4];
     int numPlayers = ui.promptPlayerSetup(playerNames);
 
@@ -18,6 +19,7 @@ int main() {
 
     ui.clearScreen();
 
+    // main turn loop until a player empties their hand
     while (!game.isGameOver()) {
         Player& current = game.getCurrentPlayer();
         ui.displayHeader();
@@ -26,21 +28,25 @@ int main() {
 
         int choice = ui.promptPlayerAction(current);
 
+        // -2 sentinel code indicates user typed QUIT
         if (choice == -2) {
             ui.showMessage("Game ended");
             return 0;
         }
 
         if (choice == 0) {
+            // draw a card from draw pile (or reshuffled discard pile)
             if (game.drawCardForCurrentPlayer()) {
                 ui.showMessage(current.getName() + " drew a card.");
             } else {
                 ui.showMessage("No cards left to draw! Skipping turn.");
             }
         } else if (choice >= 1 && choice <= current.getHand().size()) {
+            // translate 1-based user input to 0-based hand index
             int cardIndex = choice - 1;
             Card selected = current.getHand().getCard(cardIndex);
 
+            // prompt for new active suit if playing a wild 8
             int declaredSuit = -1;
             if (selected.isEight()) {
                 declaredSuit = ui.promptSuitSelection();
@@ -65,6 +71,7 @@ int main() {
             continue;
         }
 
+        // advance turn and run pass-and-play screen buffer if game continues
         if (!game.isGameOver()) {
             game.nextTurn();
             ui.promptNextPlayerTurn(game.getCurrentPlayer().getName());

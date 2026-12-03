@@ -3,6 +3,7 @@
 #include <limits>
 #include <algorithm>
 #include <cstdlib>
+#include <cctype>
 
 std::string TextUI::getRankSymbol(int rank) const {
     switch (rank) {
@@ -24,6 +25,7 @@ std::string TextUI::getSuitSymbol(int suit) const {
     }
 }
 
+// renders ASCII art box for a single card
 void TextUI::displaySingleCard(const Card& card) const {
     std::string r = getRankSymbol(card.getRank());
     std::string s = getSuitSymbol(card.getSuit());
@@ -48,6 +50,7 @@ void TextUI::displayTableState(const Game& game) const {
     std::cout << "----------------------------------------\n";
 }
 
+// renders player's hand side-by-side in rows of 8 with indices and playable tags
 void TextUI::displayHand(const Game& game) const {
     const Hand& hand = game.getCurrentPlayer().getHand();
     int count = hand.size();
@@ -106,6 +109,7 @@ void TextUI::displayHand(const Game& game) const {
     }
 }
 
+// prompts player count (2-4) and enforces unique, trimmed player names
 int TextUI::promptPlayerSetup(std::string names[]) const {
     int count = 0;
     while (count < 2 || count > 4) {
@@ -163,6 +167,7 @@ int TextUI::promptPlayerSetup(std::string names[]) const {
     return count;
 }
 
+// parses card selection (1-N), draw (0), or QUIT (-2)
 int TextUI::promptPlayerAction(const Player& player) const {
     std::string input;
     std::cout << "\nSelect card number (1-" << player.getHand().size()
@@ -190,6 +195,7 @@ int TextUI::promptPlayerAction(const Player& player) const {
     }
 }
 
+// prompts active suit declaration (0-3) after playing an 8
 int TextUI::promptSuitSelection() const {
     while (true) {
         std::string input;
@@ -221,6 +227,7 @@ int TextUI::promptSuitSelection() const {
     }
 }
 
+// two-step pass-and-play buffer screen to prevent peeking at hands
 void TextUI::promptNextPlayerTurn(const std::string& nextPlayerName) const {
     std::cout << "\nPress Enter to end your turn.";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -239,6 +246,7 @@ void TextUI::showMessage(const std::string& message) const {
     std::cout << ">> " << message << "\n";
 }
 
+// wipes terminal viewport and scrollback buffer
 void TextUI::clearScreen() const {
     std::cout << "\033[2J\033[3J\033[H" << std::flush;
     std::system("clear");

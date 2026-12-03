@@ -10,13 +10,13 @@ private:
     Hand hand;
 
 public:
-    Player(); // Default constructor required for Player players[4] array
+    Player(); // default constructor required for Player players[4] array
     Player(const std::string& playerName);
 
     void setName(const std::string& playerName);
     const std::string& getName() const;
-    Hand& getHand();
-    const Hand& getHand() const;
+    Hand& getHand(); // returns modifiable hand for adding/removing cards
+    const Hand& getHand() const; // returns read-only hand for display and rule checks
 };
 
 #endif

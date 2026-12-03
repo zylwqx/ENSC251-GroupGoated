@@ -11,6 +11,7 @@ int Card::getSuit() const {
     return suit;
 }
 
+// checks if rank (1-13) and suit (0-3) are within standard deck bounds
 bool Card::isValid() const {
     return (rank >= 1 && rank <= 13) && (suit >= 0 && suit <= 3);
 }
@@ -19,10 +20,12 @@ bool Card::isEight() const {
     return rank == 8;
 }
 
+// playable if card is a wild 8, or matches rank/suit of target card
 bool Card::matches(const Card& other) const {
     return isEight() || (rank == other.rank) || (suit == other.suit);
 }
 
+// converts numeric suit index (0-3) to readable string
 std::string Card::suitName(int suit) {
     switch (suit) {
         case 0: return "Clubs";
@@ -41,6 +44,7 @@ bool Card::operator!=(const Card& other) const {
     return !(*this == other);
 }
 
+// formats card output stream (e.g., "Ace of Spades")
 std::ostream& operator<<(std::ostream& out, const Card& c) {
     std::string rankStr;
     switch (c.rank) {
