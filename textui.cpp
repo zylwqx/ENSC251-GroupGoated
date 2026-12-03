@@ -112,9 +112,16 @@ int TextUI::promptSuitSelection() const {
 }
 
 void TextUI::promptNextPlayerTurn(const std::string& nextPlayerName) const {
-    std::cout << "\nPress enter and pass to " << nextPlayerName;
+    std::cout << "\nPress Enter to end your turn.";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
+
+    clearScreen();
+
+    std::cout << "  Pass the laptop to " << nextPlayerName << "!\n";
+    std::cout << "  Only press Enter if you are " << nextPlayerName << " to view hands.\n";
+    std::cin.get();
+
     clearScreen();
 }
 
