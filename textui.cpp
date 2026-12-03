@@ -1,6 +1,38 @@
 #include "textui.hpp"
 #include <iostream>
 #include <limits>
+#include <algorithm>
+#include <cstdlib>
+
+std::string TextUI::getRankSymbol(int rank) const {
+    switch (rank) {
+        case 1:  return "A";
+        case 11: return "J";
+        case 12: return "Q";
+        case 13: return "K";
+        default: return std::to_string(rank);
+    }
+}
+
+std::string TextUI::getSuitSymbol(int suit) const {
+    switch (suit) {
+        case 0: return "\u2663";
+        case 1: return "\u2666";
+        case 2: return "\u2665";
+        case 3: return "\u2660";
+        default: return "?";
+    }
+}
+
+void TextUI::displaySingleCard(const Card& card) const {
+    std::string r = getRankSymbol(card.getRank());
+    std::string s = getSuitSymbol(card.getSuit());
+    std::cout << "  +-----+\n";
+    std::cout << "  |" << r  << "    |\n";
+    std::cout << "  |  " << s << "  |\n";
+    std::cout << "  |    " << r << "|\n";
+    std::cout << "  +-----+\n";
+}
 
 void TextUI::displayHeader() const {
     std::cout << "========================================\n";
@@ -10,24 +42,67 @@ void TextUI::displayHeader() const {
 
 void TextUI::displayTableState(const Game& game) const {
     std::cout << "\n----------------------------------------\n";
-    std::cout << "Current Turn : " << game.getCurrentPlayer().getName() << "\n";
-    std::cout << "Top Discard  : " << game.getTopDiscard() << "\n";
     std::cout << "Active Suit  : " << Card::suitName(game.getActiveSuit()) << "\n";
+    std::cout << "Top Discard  :\n";
+    displaySingleCard(game.getTopDiscard());
     std::cout << "----------------------------------------\n";
 }
 
 void TextUI::displayHand(const Game& game) const {
     const Hand& hand = game.getCurrentPlayer().getHand();
-    std::cout << "Your Hand (" << hand.size() << " cards):\n";
+    int count = hand.size();
+    std::cout << game.getCurrentPlayer().getName() << "'s Hand (" << count << " cards):\n";
 
-    for (int i = 0; i < hand.size(); ++i) {
-        const Card& currentCard = hand.getCard(i);
-        std::cout << "  " << (i + 1) << ". " << currentCard;
+    const int cardsPerRow = 8;
+    for (int start = 0; start < count; start += cardsPerRow) {
+        int end = std::min(start + cardsPerRow, count);
 
-        if (game.isCardPlayable(currentCard)) {
-            std::cout << "  [PLAYABLE]";
+        for (int i = start; i < end; ++i) {
+            std::cout << "  +-----+";
         }
         std::cout << "\n";
+
+        for (int i = start; i < end; ++i) {
+            std::string r = getRankSymbol(hand.getCard(i).getRank());
+            std::cout << "  |" << r << (r.length() == 2 ? "   |" : "    |");
+        }
+        std::cout << "\n";
+
+        for (int i = start; i < end; ++i) {
+            std::string s = getSuitSymbol(hand.getCard(i).getSuit());
+            std::cout << "  |  " << s << "  |";
+        }
+        std::cout << "\n";
+
+        for (int i = start; i < end; ++i) {
+            std::string r = getRankSymbol(hand.getCard(i).getRank());
+            std::cout << "  |" << (r.length() == 2 ? "   " : "    ") << r << "|";
+        }
+        std::cout << "\n";
+
+        for (int i = start; i < end; ++i) {
+            std::cout << "  +-----+";
+        }
+        std::cout << "\n";
+
+        for (int i = start; i < end; ++i) {
+            int num = i + 1;
+            if (num < 10) {
+                std::cout << "    [" << num << "]  ";
+            } else {
+                std::cout << "   [" << num << "]  ";
+            }
+        }
+        std::cout << "\n";
+
+        for (int i = start; i < end; ++i) {
+            if (game.isCardPlayable(hand.getCard(i))) {
+                std::cout << "   *PLAY*";
+            } else {
+                std::cout << "         ";
+            }
+        }
+        std::cout << "\n\n";
     }
 }
 
@@ -130,5 +205,6 @@ void TextUI::showMessage(const std::string& message) const {
 }
 
 void TextUI::clearScreen() const {
-    std::cout << std::string(40, '\n');
+    std::cout << "\033[2J\033[3J\033[H" << std::flush;
+    std::system("clear");
 }

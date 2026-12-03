@@ -8,6 +8,11 @@
 #include "card.hpp"
 
 class TextUI {
+private:
+    std::string getRankSymbol(int rank) const;
+    std::string getSuitSymbol(int suit) const;
+    void displaySingleCard(const Card& card) const;
+
 public:
     void displayHeader() const;
     void displayTableState(const Game& game) const;
