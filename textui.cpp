@@ -4,7 +4,7 @@
 
 void TextUI::displayHeader() const {
     std::cout << "========================================\n";
-    std::cout << "           CRAZY EIGHTS (2-4P)          \n";
+    std::cout << "              CRAZY EIGHTS              \n";
     std::cout << "========================================\n";
 }
 
@@ -54,38 +54,65 @@ int TextUI::promptPlayerSetup(std::string names[]) const {
 }
 
 int TextUI::promptPlayerAction(const Player& player) const {
-    int choice;
+    std::string input;
     std::cout << "\nSelect card number (1-" << player.getHand().size()
-              << ") to play, or 0 to draw a card: ";
+              << ") to play, 0 to draw a card: ";
 
-    if (!(std::cin >> choice)) {
+    if (!(std::cin >> input)) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         return -1;
     }
-    return choice;
+
+    if (input == "QUIT" || input == "quit") {
+        return -2;
+    }
+
+    try {
+        size_t pos = 0;
+        int choice = std::stoi(input, &pos);
+        if (pos != input.length()) {
+            return -1;
+        }
+        return choice;
+    } catch (...) {
+        return -1;
+    }
 }
 
 int TextUI::promptSuitSelection() const {
-    int suit = -1;
-    while (suit < 0 || suit > 3) {
-        std::cout << "\nYou played a Crazy 8! Declare a new suit:\n"
+    while (true) {
+        std::string input;
+        std::cout << "\n8! Pick a new suit:\n"
                   << "  0. Clubs\n"
                   << "  1. Diamonds\n"
                   << "  2. Hearts\n"
                   << "  3. Spades\n"
                   << "Choice (0-3): ";
-        if (!(std::cin >> suit)) {
+
+        if (!(std::cin >> input)) {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            suit = -1;
+            continue;
+        }
+
+        if (input == "QUIT" || input == "quit") {
+            return -2;
+        }
+
+        try {
+            size_t pos = 0;
+            int suit = std::stoi(input, &pos);
+            if (pos == input.length() && suit >= 0 && suit <= 3) {
+                return suit;
+            }
+        } catch (...) {
         }
     }
-    return suit;
 }
 
 void TextUI::promptNextPlayerTurn(const std::string& nextPlayerName) const {
-    std::cout << "\nPass the device to " << nextPlayerName << " and press Enter...";
+    std::cout << "\nPress enter and pass to " << nextPlayerName;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
     clearScreen();
@@ -96,6 +123,5 @@ void TextUI::showMessage(const std::string& message) const {
 }
 
 void TextUI::clearScreen() const {
-    // Prints spacing to hide previous player's hand cleanly across Windows/Linux/macOS
     std::cout << std::string(40, '\n');
 }

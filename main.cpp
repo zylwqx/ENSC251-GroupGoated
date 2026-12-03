@@ -26,6 +26,11 @@ int main() {
 
         int choice = ui.promptPlayerAction(current);
 
+        if (choice == -2) {
+            ui.showMessage("Game ended");
+            return 0;
+        }
+
         if (choice == 0) {
             if (game.drawCardForCurrentPlayer()) {
                 ui.showMessage(current.getName() + " drew a card.");
@@ -33,26 +38,30 @@ int main() {
                 ui.showMessage("No cards left to draw! Skipping turn.");
             }
         } else if (choice >= 1 && choice <= current.getHand().size()) {
-            int cardIndex = choice - 1; // Convert 1-based UI number to 0-based index
+            int cardIndex = choice - 1;
             Card selected = current.getHand().getCard(cardIndex);
 
             int declaredSuit = -1;
             if (selected.isEight()) {
                 declaredSuit = ui.promptSuitSelection();
+                if (declaredSuit == -2) {
+                    ui.showMessage("Game ended");
+                    return 0;
+                }
             }
 
             if (!game.playTurn(cardIndex, declaredSuit)) {
-                ui.showMessage("Illegal move! Card must match suit (" +
+                ui.showMessage("Illegal move! Card be " +
                                Card::suitName(game.getActiveSuit()) +
-                               "), rank, or be an 8.");
-                continue; // Retry same player's turn
+                               ", rank, or be an 8.");
+                continue;
             }
 
             ui.showMessage(current.getName() + " played " +
                            std::to_string(selected.getRank()) + " of " +
                            Card::suitName(selected.getSuit()) + ".");
         } else {
-            ui.showMessage("Invalid input. Enter a number from the menu.");
+            ui.showMessage("Invalid input.");
             continue;
         }
 
@@ -65,7 +74,7 @@ int main() {
     const Player* winner = game.getWinner();
     ui.displayHeader();
     if (winner != nullptr) {
-        std::cout << "\nCONGRATULATIONS! " << winner->getName() << " WINS THE GAME!\n";
+        std::cout << "\n" << winner->getName() << " WINS THE GAME!\n";
     }
 
     return 0;
